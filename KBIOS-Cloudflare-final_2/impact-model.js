@@ -1,0 +1,4 @@
+(function(root){
+function calculate(v){const keys=['tons','days','fee','share','transport','drying','feed','power','other','energyLow','energyHigh'];if(keys.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.days>366||v.share>100||v.energyHigh<v.energyLow)throw Error('입력 범위를 확인해 주세요. 건조 에너지 최댓값은 최솟값 이상이어야 합니다.');const volume=v.tons*v.days,treated=volume*v.share/100,baseline=volume*v.fee,fixed=v.transport+v.feed-v.power-v.other,factor=.342;const range={lowEnergy:v.energyLow,baseEnergy:(v.energyLow+v.energyHigh)/2,highEnergy:v.energyHigh};for(const key of ['low','base','high']){range[key+'Unit']=fixed+range[key+'Energy']*factor;range[key+'Annual']=treated*range[key+'Unit']/1000;}return {volume,treated,baseline,monthly:baseline/12,fiveYear:baseline*5,carbonUnit:fixed+v.drying,carbon:treated*(fixed+v.drying)/1000,carbonRange:range};}
+const api={calculate};if(typeof module!=='undefined')module.exports=api;root.KbiosModel=api;
+})(globalThis);
